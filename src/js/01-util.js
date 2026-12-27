@@ -138,3 +138,8 @@ function canvasBlob(c,type='image/png',q){return new Promise(r=>c.toBlob(r,type,
 let toastT;function toast(msg,ms=2200){let t=$('#toast');if(!t){t=h('div',{id:'toast',role:'status'});document.body.append(t)}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)}
 function busy(on,msg){$('#busy').hidden=!on;if(msg)$('#busyMsg').textContent=msg}
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+
+// 설치한 앱 창(바탕화면 앱)인지: 앱 창에서는 Ctrl+N 등 단축키를 그대로 받을 수 있음
+const IS_APPWIN=(()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}})();
+// 브라우저 전체 화면(F11 등)에서는 Ctrl+N·Ctrl+W·Ctrl+T도 편집기가 받도록 키를 잠금 (크롬·엣지)
+document.addEventListener('fullscreenchange',()=>{try{const kb=navigator.keyboard;if(!kb||!kb.lock)return;if(document.fullscreenElement)kb.lock(['KeyN','KeyW','KeyT']).catch(()=>{});else kb.unlock()}catch(e){}});

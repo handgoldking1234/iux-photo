@@ -371,3 +371,25 @@ body.ttActive #mobBar{display:none!important}
 body.ttActive .ezDone{display:none!important}
 #ttBadge{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:960;padding:5px 12px;border-radius:14px;background:rgba(0,0,0,.75);color:#fff;font:600 12.5px var(--ui);font-variant-numeric:tabular-nums;pointer-events:none;white-space:pre}
 #ttBadge[hidden]{display:none}
+
+/* 새로운 문서: 최근 항목 · 저장됨 */
+.ndoc .cats button{display:inline-flex;align-items:center;gap:5px}
+.ndClock{display:inline-flex}
+.ndHead{grid-column:1/-1;font-size:12px;color:var(--text-2);padding:2px 2px 0}
+.ndEmpty{grid-column:1/-1;font-size:12px;color:var(--text-3);line-height:1.6;padding:24px 8px;text-align:center}
+.ndIco{height:64px;display:grid;place-items:center;color:#cfcfcf}
+.ndoc .card{position:relative}
+.ndoc .card.clipCard b{color:#5aa9ff}
+.ndoc .card:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ndDel{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:11px;background:#555;color:#eee;font-size:15px;line-height:1;display:none;cursor:pointer}
+.ndoc .card:hover .ndDel{display:block}
+.ndTtl{display:flex;align-items:center;gap:6px}
+.ndTtl .ttl{flex:1;min-width:0}
+.ndSave{flex:none;width:30px;height:30px;border:0;border-radius:4px;background:none;color:#ddd;display:grid;place-items:center;cursor:pointer}
+.ndSave:hover{background:#555}
+@media (hover:none){.ndDel{display:block}}
+
+.pcInstallBtn{flex:none;margin:0 6px 0 auto;height:22px;padding:0 10px 0 7px;border:1px solid #5a5a5a;border-radius:11px;background:#3a3a3a;color:#eee;display:flex;align-items:center;gap:5px;font:600 11.5px var(--ui);cursor:pointer;white-space:nowrap}
+.pcInstallBtn:hover{background:#4a4a4a}
+.pcInstallBtn .ic,.pcInstallBtn .ic svg{display:block}
+.pcInstallBtn+.ezSwitchBtn{margin-left:0}

@@ -179,16 +179,63 @@ function canvasSizeDlg(){if(!doc)return;const W0=doc.w,H0=doc.h,dpi=doc.dpi;let 
 
 /* ===== 새로 만들기 ===== */
 const NEW_CATS=[['photo','사진',[['기본 사진 (가로 4×6)',1800,1200,300,'in'],['세로 4×6',1200,1800,300,'in'],['가로 5×7',2100,1500,300,'in'],['세로 8×10',2400,3000,300,'in'],['정사각형 2000',2000,2000,300,'px']]],['print','인쇄',[['A4',2480,3508,300,'mm'],['A3',3508,4961,300,'mm'],['A5',1748,2480,300,'mm'],['B5',2079,2953,300,'mm'],['레터',2550,3300,300,'in'],['명함 90×50mm',1063,591,300,'mm'],['포스터 A2',4961,7016,300,'mm']]],['art','아트 및 일러스트레이션',[['일러스트 2000×2000',2000,2000,150,'px'],['웹툰 컷 800×1280',800,1280,72,'px'],['포스터 1080×1350',1080,1350,72,'px'],['배너 1200×628',1200,628,72,'px']]],['web','웹',[['웹 대형 1920×1080',1920,1080,72,'px'],['웹 일반 1366×768',1366,768,72,'px'],['MacBook 1440×900',1440,900,72,'px'],['웹 최소 1024×768',1024,768,72,'px'],['상세페이지 860×3000',860,3000,72,'px']]],['mobile','모바일',[['iPhone 15',1179,2556,72,'px'],['iPhone 15 Pro Max',1290,2796,72,'px'],['Galaxy S24',1080,2340,72,'px'],['Android 1080p',1080,1920,72,'px'],['iPad Pro 12.9',2048,2732,72,'px'],['인스타그램 피드',1080,1080,72,'px'],['인스타 스토리',1080,1920,72,'px']]],['film','영상 및 비디오',[['HDTV 1080p',1920,1080,72,'px'],['UHD 4K',3840,2160,72,'px'],['HD 720p',1280,720,72,'px'],['유튜브 썸네일',1280,720,72,'px'],['쇼츠 세로',1080,1920,72,'px']]]];
-function newDocDlg(){let cat='web',S={name:'제목 없음-'+(docs.length+1),w:1920,h:1080,dpi:72,u:'px',bg:'#ffffff'};
-  // 포토샵처럼: 복사해 둔 이미지가 있으면 그 크기를 '클립보드' 사전 설정으로 맨 앞에 두고 기본값으로 고름
-  let CB=null;const cbSet=(w,hh,dpi)=>{CB={w,h:hh,dpi:dpi||72};Object.assign(S,{w,h:hh,dpi:CB.dpi,u:'px'})};
-  if(typeof clip!=='undefined'&&clip&&clip.c)cbSet(clip.c.width,clip.c.height,clip.dpi);const cats=h('div',{class:'cats'});const cards=h('div',{class:'cards'});const det=h('div',{class:'det'});
-  const drawCards=()=>{cats.innerHTML='';for(const[k,n]of NEW_CATS)cats.append(h('button',{class:k===cat?'on':'',onclick:()=>{cat=k;drawCards()}},n));cards.innerHTML='';for(const p of [...(CB?[['클립보드',CB.w,CB.h,CB.dpi,'px']]:[]),...NEW_CATS.find(c=>c[0]===cat)[2]]){const[n,w,hh,dpi,u]=p;const s=Math.min(54/w,54/hh);cards.append(h('div',{class:'card'+(S.w===w&&S.h===hh&&S.dpi===dpi?' on':''),onclick:()=>{Object.assign(S,{w,h:hh,dpi,u});drawCards();drawDet()}},h('div',{style:'height:58px;display:grid;place-items:center'},h('div',{class:'pg',style:`width:${Math.max(6,w*s)}px;height:${Math.max(6,hh*s)}px`})),h('b',null,n),h('span',null,`${fromPx(w,u,dpi,w)} × ${fromPx(hh,u,dpi,hh)} ${UNITS.find(x=>x[0]===u)[1]} @ ${dpi} ppi`)))}};
-  const ttl=h('input',{class:'inp ttl',value:S.name});ttl.oninput=()=>S.name=ttl.value;const iW=h('input',{class:'inp',style:'width:100%'}),iH=h('input',{class:'inp',style:'width:100%'}),iR=h('input',{class:'inp',style:'width:100%'});const uS=selBox(UNITS.filter(x=>x[0]!=='pct'),'px',v=>{S.u=v;drawDet()},'width:100%');const oP=h('button',{title:'세로',html:'<svg class="i s" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18"/></svg>'}),oL=h('button',{title:'가로',html:'<svg class="i s" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10"/></svg>'});oP.onclick=()=>{if(S.w>S.h)[S.w,S.h]=[S.h,S.w];drawDet()};oL.onclick=()=>{if(S.h>S.w)[S.w,S.h]=[S.h,S.w];drawDet()};
-  const bgS=selBox([['#ffffff','흰색'],['#000000','검정'],['bgc','배경색'],['transparent','투명'],['custom','사용자 정의…']],'#ffffff',v=>{if(v==='custom'){const ci=h('input',{type:'color',value:'#ffffff'});ci.oninput=()=>{S.bg=ci.value;sw.style.background=ci.value};ci.click();return}S.bg=v==='bgc'?bg:v;sw.style.background=v==='transparent'?'repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/10px 10px':S.bg},'width:100%');const sw=h('div',{style:'width:24px;height:22px;border:1px solid #222;background:#fff'});
-  iW.onchange=()=>{S.w=Math.round(toPx(+iW.value,S.u,S.dpi,S.w));drawDet()};iH.onchange=()=>{S.h=Math.round(toPx(+iH.value,S.u,S.dpi,S.h));drawDet()};iR.onchange=()=>{S.dpi=+iR.value||72;drawDet()};
+// ----- 새로운 문서: 최근 항목(클립보드 + 최근에 만든 크기) · 저장됨(내 사전 설정) · 기본 사전 설정 -----
+const ND_RECENT='iuxNewRecent',ND_SAVED='iuxNewSaved';
+const ndLoad=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const ndStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function ndRemember(S){const r=ndLoad(ND_RECENT).filter(x=>!(x.w===S.w&&x.h===S.h&&x.dpi===S.dpi));r.unshift({w:S.w,h:S.h,dpi:S.dpi,u:S.u,bg:S.bg});ndStore(ND_RECENT,r.slice(0,20))}
+// 카드 그림: 클립보드 / 빈 문서(비율대로, 모서리 접힘)
+function ndIcon(kind,w,hh){
+  if(kind==='clip')return h('div',{class:'ndIco',html:'<svg viewBox="0 0 48 56" width="44" height="52" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="8" width="38" height="45" rx="3"/><path d="M17 8V5h14v3"/><rect x="17" y="4" width="14" height="7" rx="2"/></svg>'});
+  const s=Math.min(46/w,46/hh),W=Math.max(12,Math.round(w*s)),H=Math.max(12,Math.round(hh*s)),f=Math.min(10,W/3,H/3);
+  return h('div',{class:'ndIco',html:`<svg viewBox="-12 -12 ${W+16} ${H+16}" width="${W+16}" height="${H+16}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0 0H${W-f}L${W} ${f}V${H}H0Z"/><path d="M${W-f} 0V${f}H${W}"/><path d="M-10 -4h6M-4 -10v6"/></svg>`});
+}
+function newDocDlg(){let S={name:'제목 없음-'+(docs.length+1),w:1920,h:1080,dpi:72,u:'px',bg:'#ffffff'};let pick=null;
+  // 포토샵처럼: 복사해 둔 이미지가 있으면 '클립보드'를 맨 앞에 두고 기본값으로 고름
+  let CB=null;const cbSet=(w,hh,dpi)=>{CB={w,h:hh,dpi:dpi||72};Object.assign(S,{w,h:hh,dpi:CB.dpi,u:'px'});pick='clip'};
+  if(typeof clip!=='undefined'&&clip&&clip.c)cbSet(clip.c.width,clip.c.height,clip.dpi);
+  let recent=ndLoad(ND_RECENT),saved=ndLoad(ND_SAVED);
+  if(!CB&&recent[0]){const r=recent[0];Object.assign(S,{w:r.w,h:r.h,dpi:r.dpi||72,u:r.u||'px',bg:r.bg||'#ffffff'});pick='r0'}
+  let cat=(CB||recent.length)?'recent':'web';
+  const cats=h('div',{class:'cats'});const cards=h('div',{class:'cards'});const det=h('div',{class:'det'});
+  const unitName=u=>(UNITS.find(x=>x[0]===u)||UNITS[0])[1];
+  const dimTxt=(w,hh,dpi,u)=>`${fromPx(w,u,dpi,w)} × ${fromPx(hh,u,dpi,hh)} ${unitName(u)} @ ${dpi} ppi`;
+  const choose=(id,o)=>{pick=id;Object.assign(S,{w:o.w,h:o.h,dpi:o.dpi||72,u:o.u||'px'});if(o.bg)setBg(o.bg);if(o.name)S.name=ttl.value=o.name;drawCards();drawDet()};
+  const card=(id,label,sub,ico,o,extra)=>{const c=h('div',{class:'card'+(pick===id?' on':'')+(id==='clip'?' clipCard':''),tabindex:0,onclick:()=>choose(id,o),ondblclick:()=>{choose(id,o);modalOpen&&modalOpen.ok()}},ico,h('b',null,label),h('span',null,sub));if(extra)c.append(extra);return c};
+  const head=t=>h('div',{class:'ndHead'},t);
+  const drawCards=()=>{
+    cats.innerHTML='';
+    for(const[k,n]of[['recent','최근 항목'],['saved','저장됨'],...NEW_CATS.map(c=>[c[0],c[1]])])cats.append(h('button',{class:k===cat?'on':'',onclick:()=>{cat=k;drawCards()}},k==='recent'?h('span',{class:'ndClock',html:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'}):null,n));
+    cards.innerHTML='';
+    if(cat==='recent'){
+      const n=(CB?1:0)+recent.length;cards.append(head(`내 최근 항목 (${n})`));
+      if(CB)cards.append(card('clip','클립보드',dimTxt(CB.w,CB.h,CB.dpi,'px'),ndIcon('clip'),{...CB,u:'px'}));
+      recent.forEach((r,i)=>cards.append(card('r'+i,'사용자 정의',dimTxt(r.w,r.h,r.dpi||72,r.u||'px'),ndIcon('doc',r.w,r.h),r)));
+      if(!n)cards.append(h('div',{class:'ndEmpty'},'아직 만든 문서가 없습니다. 영역을 복사(Ctrl+C)하면 여기에 "클립보드"가 생깁니다.'));
+    }else if(cat==='saved'){
+      cards.append(head(`저장된 사전 설정 (${saved.length})`));
+      saved.forEach((p,i)=>{const del=h('button',{class:'ndDel',title:'삭제','aria-label':'사전 설정 삭제',onclick:e=>{e.stopPropagation();saved.splice(i,1);ndStore(ND_SAVED,saved);drawCards()}},'×');
+        cards.append(card('s'+i,p.name||'사용자 정의',dimTxt(p.w,p.h,p.dpi||72,p.u||'px'),ndIcon('doc',p.w,p.h),p,del))});
+      if(!saved.length)cards.append(h('div',{class:'ndEmpty'},'오른쪽 제목 옆 저장 버튼을 누르면 지금 설정(크기·해상도·배경)이 여기에 저장됩니다.'));
+    }else{
+      for(const p of NEW_CATS.find(c=>c[0]===cat)[2]){const[n,w,hh,dpi,u]=p;const sc=Math.min(54/w,54/hh);const id=cat+':'+n;
+        cards.append(card(id,n,dimTxt(w,hh,dpi,u),h('div',{style:'height:58px;display:grid;place-items:center'},h('div',{class:'pg',style:`width:${Math.max(6,w*sc)}px;height:${Math.max(6,hh*sc)}px`})),{w,h:hh,dpi,u}))}
+    }
+  };
+  const ttl=h('input',{class:'inp ttl',value:S.name});ttl.oninput=()=>S.name=ttl.value;
+  const saveBtn=h('button',{class:'ndSave',title:'사전 설정으로 저장','aria-label':'사전 설정으로 저장',html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 4v10M8 10l4 4 4-4"/></svg>',onclick:()=>{const name=(ttl.value||'').trim()||`사용자 정의 ${S.w}×${S.h}`;saved=saved.filter(x=>x.name!==name);saved.unshift({name,w:S.w,h:S.h,dpi:S.dpi,u:S.u,bg:S.bg});ndStore(ND_SAVED,saved);pick='s0';cat='saved';drawCards();toast(`"${name}" 사전 설정을 저장했습니다`)}});
+  const iW=h('input',{class:'inp',style:'width:100%'}),iH=h('input',{class:'inp',style:'width:100%'}),iR=h('input',{class:'inp',style:'width:100%'});const uS=selBox(UNITS.filter(x=>x[0]!=='pct'),'px',v=>{S.u=v;drawDet()},'width:100%');const oP=h('button',{title:'세로',html:'<svg class="i s" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18"/></svg>'}),oL=h('button',{title:'가로',html:'<svg class="i s" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10"/></svg>'});oP.onclick=()=>{if(S.w>S.h)[S.w,S.h]=[S.h,S.w];pick=null;drawCards();drawDet()};oL.onclick=()=>{if(S.h>S.w)[S.w,S.h]=[S.h,S.w];pick=null;drawCards();drawDet()};
+  const BGS=[['#ffffff','흰색'],['#000000','검정'],['bgc','배경색'],['transparent','투명'],['custom','사용자 정의…']];
+  const sw=h('div',{style:'width:24px;height:22px;border:1px solid #222;background:#fff'});
+  const swShow=()=>{sw.style.background=S.bg==='transparent'?'repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/10px 10px':S.bg};
+  const bgS=selBox(BGS,'#ffffff',v=>{if(v==='custom'){const ci=h('input',{type:'color',value:S.bg&&S.bg[0]==='#'?S.bg:'#ffffff'});ci.oninput=()=>{S.bg=ci.value;swShow()};ci.click();return}S.bg=v==='bgc'?bg:v;swShow()},'width:100%');
+  function setBg(v){S.bg=v;const known=BGS.find(x=>x[0]===v);bgS.value=known?v:'custom';swShow()}
+  iW.onchange=()=>{S.w=Math.round(toPx(+iW.value,S.u,S.dpi,S.w));pick=null;drawCards();drawDet()};iH.onchange=()=>{S.h=Math.round(toPx(+iH.value,S.u,S.dpi,S.h));pick=null;drawCards();drawDet()};iR.onchange=()=>{S.dpi=+iR.value||72;drawDet()};
   function drawDet(){iW.value=fromPx(S.w,S.u,S.dpi,S.w);iH.value=fromPx(S.h,S.u,S.dpi,S.h);iR.value=S.dpi;uS.value=S.u;oP.classList.toggle('on',S.h>=S.w);oL.classList.toggle('on',S.w>S.h)}
   const r=(l,a,b)=>h('div',{style:'display:grid;gap:4px'},h('label',{class:'muted',style:'font-size:11px'},l),b?h('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:6px'},a,b):a);
-  det.append(h('div',{class:'muted',style:'font-size:11px'},'사전 설정 세부 정보'),ttl,r('폭',iW,uS),h('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end'},r('높이',iH),h('div',{style:'display:grid;gap:4px'},h('label',{class:'muted',style:'font-size:11px'},'방향'),h('div',{class:'orient'},oP,oL))),r('해상도',iR,h('select',{class:'inp',disabled:true},h('option',null,'픽셀/인치'))),r('색상 모드',h('select',{class:'inp'},h('option',null,'RGB 색상')),h('select',{class:'inp'},h('option',null,'8비트'))),r('배경 내용',bgS,sw));
-  dialog({title:'새로운 문서',width:900,ok:'제작',cancel:'닫기',content:b=>{b.style.padding='0';b.append(h('div',{class:'ndoc'},h('div',{style:'min-width:0'},cats,cards),det));drawCards();drawDet();
-    if(!CB&&navigator.permissions&&navigator.clipboard&&navigator.clipboard.read)navigator.permissions.query({name:'clipboard-read'}).then(async st=>{if(st.state!=='granted'||CB)return;for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(!t)continue;const bm=await createImageBitmap(await it.getType(t));cbSet(bm.width,bm.height,72);bm.close&&bm.close();drawCards();drawDet();return}}).catch(()=>{})},onOk:()=>{if(!(S.w>0&&S.h>0&&S.w<=30000&&S.h<=30000)){toast('1~30000 픽셀 사이로 입력하세요');return false}newDocument(S.name||'제목 없음',S.w,S.h,S.bg,S.dpi)}})}
+  det.append(h('div',{class:'muted',style:'font-size:11px'},'사전 설정 세부 정보'),h('div',{class:'ndTtl'},ttl,saveBtn),r('폭',iW,uS),h('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end'},r('높이',iH),h('div',{style:'display:grid;gap:4px'},h('label',{class:'muted',style:'font-size:11px'},'방향'),h('div',{class:'orient'},oP,oL))),r('해상도',iR,h('select',{class:'inp',disabled:true},h('option',null,'픽셀/인치'))),r('색상 모드',h('select',{class:'inp'},h('option',null,'RGB 색상')),h('select',{class:'inp'},h('option',null,'8비트'))),r('배경 내용',bgS,sw));
+  setBg(S.bg);
+  dialog({title:'새로운 문서',width:900,ok:'만들기',cancel:'닫기',content:b=>{b.style.padding='0';b.append(h('div',{class:'ndoc'},h('div',{style:'min-width:0;display:flex;flex-direction:column'},cats,cards),det));drawCards();drawDet();
+    // 다른 프로그램에서 복사한 이미지: 브라우저가 클립보드 읽기를 이미 허락한 경우에만 (묻는 창은 띄우지 않음)
+    if(!CB&&navigator.permissions&&navigator.clipboard&&navigator.clipboard.read)navigator.permissions.query({name:'clipboard-read'}).then(async st=>{if(st.state!=='granted'||CB)return;for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(!t)continue;const bm=await createImageBitmap(await it.getType(t));cbSet(bm.width,bm.height,72);bm.close&&bm.close();cat='recent';drawCards();drawDet();return}}).catch(()=>{})},
+    onOk:()=>{if(!(S.w>0&&S.h>0&&S.w<=30000&&S.h<=30000)){toast('1~30000 픽셀 사이로 입력하세요');return false}ndRemember(S);newDocument(S.name||'제목 없음',S.w,S.h,S.bg,S.dpi)}})}
